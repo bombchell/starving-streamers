@@ -1,0 +1,43 @@
+{
+  "platformFeeRate": 0.04,
+  "feeMode": "deduct_from_gift",
+  "regiftAfterMonths": 6,
+  "presets": {
+    "breakfast": {
+      "label": "Breakfast",
+      "gross": 25,
+      "fee": 1,
+      "voucher": 24,
+      "grossCents": 2500,
+      "feeCents": 100,
+      "voucherCents": 2400
+    },
+    "lunch_2": {
+      "label": "Lunch for 2",
+      "gross": 50,
+      "fee": 2,
+      "voucher": 48,
+      "grossCents": 5000,
+      "feeCents": 200,
+      "voucherCents": 4800
+    },
+    "dinner_4": {
+      "label": "Dinner for 4",
+      "gross": 100,
+      "fee": 4,
+      "voucher": 96,
+      "grossCents": 10000,
+      "feeCents": 400,
+      "voucherCents": 9600
+    },
+    "party_pack": {
+      "label": "Party Pack",
+      "gross": 360,
+      "fee": 14.4,
+      "voucher": 345.6,
+      "grossCents": 36000,
+      "feeCents": 1440,
+      "voucherCents": 34560
+    }
+  }
+}
