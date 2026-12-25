@@ -1,57 +1,49 @@
 # Starving Streamers
 
-Starving Streamers is a platform built to support streamers with privacy-first authentication, interactive chatbot redemptions, and creator-focused community features.
+Starving Streamers is a platform built to support streamers with privacy-first meal gifting. Viewers can send food-delivery vouchers via chatbot commands without exposing a streamer's personal information.
 
-## Core Features
+## Gift Presets & 4% Fee Deduction
 
-- **Creator & Community Support:** Tools designed to help streamers engage their audience and manage community interactions seamlessly.
-- **Stream Integration:** Connects with streaming platforms to power live alerts, rewards, and interactive viewer experiences.
-- **Modular Architecture:** Built for reliability, transparency, and easy configuration by streamers and moderators.
+The 4% platform fee (`platformFeeRate: 0.04`, `feeMode: "deduct_from_gift"`) is deducted directly from the preset gift price:
 
-## OAuth Privacy
+- **Breakfast (`breakfast`)**: `$25 -> $1 fee, $24 voucher`
+- **Lunch for 2 (`lunch_2`)**: `$50 -> $2 fee, $48 voucher`
+- **Dinner for 4 (`dinner_4`)**: `$100 -> $4 fee, $96 voucher`
+- **Party Pack (`party_pack`)**: `$360 -> $14.40 fee, $345.60 voucher`
 
-We take streamer and viewer privacy seriously:
+Configuration lives in `config/presets.json`, and cent-level calculations (`feeCents = Math.round(grossCents * feeRate)`, `voucherCents = grossCents - feeCents`) are implemented in `src/fulfillment/voucherMath.js`.
 
-- **Minimal Scopes:** Only the minimum required OAuth permissions are requested to operate enabled features.
-- **Token Security:** OAuth access and refresh tokens are handled securely and are never exposed publicly or shared with unauthorized third parties.
-- **User Control:** Streamers can revoke OAuth access at any time directly from their streaming platform's connected apps settings.
-- **No Unnecessary Data Retention:** Personal data is not sold or mined; only essential session and configuration data needed for the service to function is stored.
+## OAuth Email Confirmation
+
+During onboarding, streamers confirm their account email via OAuth (`src/oauth/deliveryEmail.js`). By default, vouchers are delivered to the verified OAuth email, with an optional override if the streamer uses a different email address for their food-delivery app.
 
 ## Chatbot Redemption
 
-- **Interactive Rewards:** Viewers can redeem channel points, loyalty currency, or chat commands directly through the integrated chatbot.
-- **Automated Verification:** Redemptions are validated in real time against streamer-configured rules, cooldowns, and eligibility requirements.
-- **Instant Feedback:** Chat acknowledgments and stream alerts keep viewers informed without exposing private fulfillment details.
+The chatbot redemption handler (`src/bot/redeemHandler.js`) processes viewer gift redemptions with:
 
-## Blind Fulfillment Flow
+- **Idempotency / deduplication** keyed by `idempotencyKey` so duplicate webhook/chat events do not issue multiple vouchers.
+- **Preset math** deducting the 4% platform fee from the gross gift amount.
+- **Delivery email resolution** selecting the food-delivery override email when provided, or falling back to the OAuth email.
+- **Lifecycle tracking** issuing vouchers with `status: "issued"` and recording regift eligibility metadata.
 
-- **Privacy-Preserving Delivery:** Viewers and creators never exchange personal shipping addresses, legal names, or payment details directly.
-- **Tokenized Redemption:** Upon redemption, a single-use fulfillment token or secure claim link is generated for the eligible viewer.
-- **Decoupled Processing:** Delivery details are submitted directly to the fulfillment provider or encrypted vault and purged once order dispatch is confirmed.
-- **Status Tracking:** Streamers receive anonymized fulfillment status updates (e.g., pending, dispatched, delivered) without seeing sensitive recipient data.
+## Unclaimed Voucher Regifting
+
+Unclaimed vouchers become eligible for regifting after `X` months (default `6` months, configured via `regiftAfterMonths` in `config/presets.json`). Eligibility is evaluated by `computeRegiftEligibility(issuedAtMs, nowMs, regiftAfterMonths)` in `src/fulfillment/voucherMath.js` and enforced in `src/bot/redeemHandler.js`.
 
 ## Project Structure
 
-```text
-starving-streamers/
-├── config/
-│   └── .env.example
-├── src/
-│   ├── bot/
-│   ├── oauth/
-│   └── fulfillment/
-├── tests/
-├── .gitignore
-├── LICENSE
-└── README.md
+- `config/` — Environment templates and `presets.json`
+- `src/bot/` — Chatbot redemption handler (`redeemHandler.js`)
+- `src/fulfillment/` — Voucher fee math and regift eligibility (`voucherMath.js`)
+- `src/oauth/` — OAuth & food-delivery email resolution (`deliveryEmail.js`)
+- `tests/` — Automated tests (`voucherFlow.test.mjs`)
+
+## Running Tests
+
+```bash
+node --test tests/voucherFlow.test.mjs
 ```
-
-## Getting Started
-
-1. Copy `config/.env.example` to `.env` and fill in your streaming platform OAuth credentials, chatbot configuration, and fulfillment provider keys.
-2. Configure your desired OAuth scopes and reward redemption rules.
-3. Start the application and connect your channel.
 
 ## License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
