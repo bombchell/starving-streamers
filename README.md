@@ -1,4 +1,4 @@
-# starving-streamers# Starving Streamers
+# Starving Streamers
 
 Starving Streamers is a platform built to support streamers with privacy-first authentication, interactive chatbot redemptions, and creator-focused community features.
 
@@ -11,6 +11,7 @@ Starving Streamers is a platform built to support streamers with privacy-first a
 ## OAuth Privacy
 
 We take streamer and viewer privacy seriously:
+
 - **Minimal Scopes:** Only the minimum required OAuth permissions are requested to operate enabled features.
 - **Token Security:** OAuth access and refresh tokens are handled securely and are never exposed publicly or shared with unauthorized third parties.
 - **User Control:** Streamers can revoke OAuth access at any time directly from their streaming platform's connected apps settings.
@@ -19,5 +20,38 @@ We take streamer and viewer privacy seriously:
 ## Chatbot Redemption
 
 - **Interactive Rewards:** Viewers can redeem channel points, loyalty currency, or chat commands directly through the integrated chatbot.
-- **Real-Time Validation:** Redemptions are verified against user eligibility, cooldowns, and streamer-defined rules before execution.
-- **Automated Fulfillment & Moderation:** Supports automated responses, queue management, and moderator overrides to keep chat fun and safe.
+- **Automated Verification:** Redemptions are validated in real time against streamer-configured rules, cooldowns, and eligibility requirements.
+- **Instant Feedback:** Chat acknowledgments and stream alerts keep viewers informed without exposing private fulfillment details.
+
+## Blind Fulfillment Flow
+
+- **Privacy-Preserving Delivery:** Viewers and creators never exchange personal shipping addresses, legal names, or payment details directly.
+- **Tokenized Redemption:** Upon redemption, a single-use fulfillment token or secure claim link is generated for the eligible viewer.
+- **Decoupled Processing:** Delivery details are submitted directly to the fulfillment provider or encrypted vault and purged once order dispatch is confirmed.
+- **Status Tracking:** Streamers receive anonymized fulfillment status updates (e.g., pending, dispatched, delivered) without seeing sensitive recipient data.
+
+## Project Structure
+
+```text
+starving-streamers/
+├── config/
+│   └── .env.example
+├── src/
+│   ├── bot/
+│   ├── oauth/
+│   └── fulfillment/
+├── tests/
+├── .gitignore
+├── LICENSE
+└── README.md
+```
+
+## Getting Started
+
+1. Copy `config/.env.example` to `.env` and fill in your streaming platform OAuth credentials, chatbot configuration, and fulfillment provider keys.
+2. Configure your desired OAuth scopes and reward redemption rules.
+3. Start the application and connect your channel.
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
